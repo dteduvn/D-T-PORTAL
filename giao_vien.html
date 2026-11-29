@@ -57,6 +57,25 @@ tr:hover td{background:#FCFBF7}
 .lk b{display:block;font-size:14.5px;font-weight:600;margin-bottom:3px}
 .lk span{font-size:12.5px;color:var(--mut)}
 .note{font-size:12.5px;color:var(--mut)}
+.pv th.grp{text-align:center;font-size:12px;letter-spacing:.02em;text-transform:none;border-left:2px solid #fff}
+.pv th.grp.v{background:#FFF1C2;color:#6B4E00}.pv th.grp.g{background:#DDE8FB;color:#1C3F86}
+.pv th.a{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;text-align:center;white-space:normal;min-width:74px;line-height:1.25}
+.pv th.a.v{background:#FFF8DE}.pv th.a.g{background:#EEF3FD}
+.pv td.x{text-align:center;font-weight:600;font-size:13px;white-space:nowrap}
+.pv td.x.no{color:#B8B3A6;font-weight:500}
+.pv td.x.g{background:#E7F5EC;color:#1E7B46}.pv td.x.m{background:#FFF3DC;color:#9A5B00}.pv td.x.b{background:#FCE9E7;color:#B42318}
+.pv td.x small{display:block;font-weight:500;font-size:10.5px;opacity:.75}
+.pv td.first-g{border-left:2px solid #DDE8FB}.pv td.first-v{border-left:2px solid #FFF1C2}
+.sum{display:flex;flex-direction:column;gap:5px;min-width:190px}
+.sum div{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2);white-space:nowrap}
+.sum div>span{width:58px}
+.sum i{flex:1;height:6px;border-radius:9px;background:#F1EEE6;overflow:hidden;display:block;min-width:60px}
+.sum i b{display:block;height:100%;border-radius:9px}
+.sum .v b{background:#E2A400}.sum .g b{background:#3B6FD8}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-weight:600;font-size:12px;white-space:nowrap}
+.tag.v{background:#FFF1C2;color:#6B4E00}.tag.g{background:#DDE8FB;color:#1C3F86}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin:10px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend em{width:14px;height:14px;border-radius:4px;display:inline-block}
 .hide{display:none!important}
 .load{text-align:center;padding:30px;color:var(--mut)}
 @media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}.kpi:nth-child(3){border-left:0}.kpi:nth-child(n+3){border-top:1px solid var(--line)}.links{grid-template-columns:1fr}.ttl{display:none}.wrap,.hdr-in{padding-left:14px;padding-right:14px}}
@@ -92,6 +111,13 @@ tr:hover td{background:#FCFBF7}
       <div class="note" id="upd" style="margin-top:8px"></div>
     </div>
     <div class="kpis" id="kpis"></div>
+    <div class="box">
+      <h3>Tiến độ theo unit <small>Bài nào đã làm, bài nào chưa, chia theo Từ vựng và Ngữ pháp</small></h3>
+      <div class="ctrl"><select id="pCls"></select><select id="pUnit"></select><div class="chips" id="pFilter"></div></div>
+      <div class="legend"><span><em style="background:#E7F5EC"></em>Đạt từ 80%</span><span><em style="background:#FFF3DC"></em>50–79%</span><span><em style="background:#FCE9E7"></em>Dưới 50%</span><span><em style="background:#fff;border:1px solid #E7E3D9"></em>– Chưa làm</span></div>
+      <div class="tblw" style="margin-top:12px"><table class="pv" id="prog"></table></div>
+      <div class="note" style="margin-top:8px">Tính trên toàn bộ bài nộp 60 ngày gần nhất, ô điểm là lần làm cao nhất. Học sinh gõ tên khác nhau khi nộp bài sẽ hiện thành nhiều dòng.</div>
+    </div>
     <div class="box">
       <h3>Điểm danh bài làm <small>Số lượt nộp bài của mỗi học sinh theo ngày</small></h3>
       <div class="tblw"><table class="grid" id="grid"></table></div>
@@ -164,6 +190,59 @@ function filtered(){
   const c = $("fCls").value, q = normH($("fName").value);
   return ROWS.filter(r => r.t >= since && (!c || r.cls === c) && (!q || normH(r.name).includes(q)));
 }
+/* Danh sách bài của từng web ôn luyện: [tên bài như web gửi về, nhóm] – v = Phần 1 Từ vựng, g = Phần 2 Ngữ pháp */
+const V="v", G="g";
+const ACTS_BY_CLASS = {
+  "Lớp 1": [["Sơ đồ",V],["Thẻ từ",V],["Nghe chạm tranh",V],["Nối tranh",V],["Bắn bóng bay",V]],
+  "Lớp 2": [["Sơ đồ",V],["Thẻ từ",V],["Nghe chạm tranh",V],["Nối tranh",V],["Bắn bóng bay",V]],
+  "Lớp 3": [["Sơ đồ",V],["Thẻ từ",V],["Lật thẻ",V],["Chọn từ đúng",V],["Đánh vần",V],["Nghe điền từ",V],["Ngữ pháp",G],["Ghép câu",G],["Sắp xếp câu",G],["Nghe Đúng/Sai",G],["Bài đọc",G],["Quiz",G]],
+  "Lớp 4": [["Sơ đồ",V],["Thẻ từ",V],["Đánh vần",V],["Nghe điền từ",V],["Nghe Đúng/Sai",G],["Ghép câu",G],["Sắp xếp câu",G],["Bài đọc",G],["Quiz",G]],
+  "Lớp 5": [["Sơ đồ",V],["Thẻ từ",V],["Đánh vần",V],["Nghe điền từ",V],["Nghe Đúng/Sai",G],["Ghép câu",G],["Sắp xếp câu",G],["Bài đọc",G],["Quiz",G]]
+};
+const UNITS_BY_CLASS = {"Lớp 1": 8, "Lớp 2": 16, "Lớp 3": 10, "Lớp 4": 10, "Lớp 5": 10};
+const PART_NAME = {v: "Từ vựng", g: "Ngữ pháp"};
+const normName = s => String(s || "").toLowerCase().replace(/\s+/g, " ").trim();
+const titleName = s => normName(s).split(" ").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+function partOf(cls, act){ const L = ACTS_BY_CLASS[cls]; if (!L) return ""; const n = normH(act); const f = L.find(a => normH(a[0]) === n); return f ? f[1] : ""; }
+let PF = "all";
+function renderProgress(){
+  const classes = Object.keys(ACTS_BY_CLASS).filter(c => ROWS.some(r => r.cls === c));
+  if (!classes.length) { $("prog").innerHTML = "<tr><td class='load'>Chưa có bài nộp của các lớp có web ôn luyện.</td></tr>"; return; }
+  let cls = $("pCls").value; if (!classes.includes(cls)) cls = ($("fCls").value && classes.includes($("fCls").value)) ? $("fCls").value : classes[0];
+  $("pCls").innerHTML = classes.map(c => "<option" + (c === cls ? " selected" : "") + ">" + esc(c) + "</option>").join("");
+  const CR = ROWS.filter(r => r.cls === cls);
+  const nU = UNITS_BY_CLASS[cls] || 10, done = new Set(CR.map(r => String(r.unit)));
+  let unit = $("pUnit").dataset.cls === cls ? $("pUnit").value : "";
+  if (!unit) unit = String(CR.length ? CR[0].unit : 1);
+  let uo = ""; for (let i = 1; i <= nU; i++) uo += "<option value='" + i + "'" + (String(i) === unit ? " selected" : "") + ">Unit " + i + (done.has(String(i)) ? "" : " (chưa ai làm)") + "</option>";
+  $("pUnit").innerHTML = uo; $("pUnit").dataset.cls = cls;
+  const acts = ACTS_BY_CLASS[cls], nv = acts.filter(a => a[1] === V).length, ng = acts.length - nv;
+  const UR = CR.filter(r => String(r.unit) === unit);
+  // học sinh: mọi em của lớp có nộp bài trong 60 ngày
+  const people = {}; CR.forEach(r => { const k = normName(r.name); if (!people[k]) people[k] = {name: titleName(r.name), best: {}}; });
+  UR.forEach(r => { const k = normName(r.name), a = normH(r.act); const p = people[k].best; const pct = +r.total > 0 ? r.score / r.total : 1;
+    if (!p[a] || pct > p[a].pct) p[a] = {pct, score: r.score, total: r.total, n: (p[a] ? p[a].n : 0) + 1}; else p[a].n++; });
+  let list = Object.values(people).map(p => { const dv = acts.filter(a => a[1] === V && p.best[normH(a[0])]).length, dg = acts.filter(a => a[1] === G && p.best[normH(a[0])]).length; return Object.assign(p, {dv, dg}); });
+  const q = normH($("fName").value); if (q) list = list.filter(p => normH(p.name).includes(q));
+  const F = [["all", "Tất cả"], ["nov", "Chưa xong Từ vựng"], ["nog", "Chưa xong Ngữ pháp"], ["done", "Đã xong cả unit"]].filter(f => ng || f[0] !== "nog");
+  if (!F.some(f => f[0] === PF)) PF = "all";
+  $("pFilter").innerHTML = F.map(f => "<button class='chip" + (PF === f[0] ? " on" : "") + "' data-f='" + f[0] + "'>" + f[1] + "</button>").join("");
+  document.querySelectorAll("#pFilter .chip").forEach(b => b.onclick = () => { PF = b.dataset.f; renderProgress(); });
+  list = list.filter(p => PF === "all" || (PF === "nov" && p.dv < nv) || (PF === "nog" && p.dg < ng) || (PF === "done" && p.dv === nv && p.dg === ng));
+  list.sort((a, b) => (b.dv + b.dg) - (a.dv + a.dg) || a.name.localeCompare(b.name, "vi"));
+  let h = "<tr><th rowspan='2'>Học sinh</th><th rowspan='2'>Tiến độ</th><th class='grp v' colspan='" + nv + "'>Phần 1 · Từ vựng</th>" + (ng ? "<th class='grp g' colspan='" + ng + "'>Phần 2 · Ngữ pháp</th>" : "") + "</tr><tr>" +
+    acts.map(a => "<th class='a " + a[1] + "'>" + esc(a[0]) + "</th>").join("") + "</tr>";
+  list.forEach(p => {
+    h += "<tr><td><b>" + esc(p.name) + "</b></td><td><div class='sum'><div class='v'><span>Từ vựng</span><i><b style='width:" + (p.dv / nv * 100) + "%'></b></i> " + p.dv + "/" + nv + "</div>" +
+      (ng ? "<div class='g'><span>Ngữ pháp</span><i><b style='width:" + (p.dg / ng * 100) + "%'></b></i> " + p.dg + "/" + ng + "</div>" : "") + "</div></td>" +
+      acts.map((a, i) => { const b = p.best[normH(a[0])], edge = (i === 0 ? " first-v" : (a[1] === G && acts[i - 1][1] === V ? " first-g" : ""));
+        if (!b) return "<td class='x no" + edge + "'>–</td>";
+        const c = +b.total > 0 ? scoreCls(b.score, b.total) : "g";
+        return "<td class='x " + c + edge + "'>" + (+b.total > 0 ? esc(b.score) + "/" + esc(b.total) : "✓") + (b.n > 1 ? "<small>" + b.n + " lần</small>" : "") + "</td>"; }).join("") + "</tr>";
+  });
+  if (!list.length) h += "<tr><td colspan='" + (acts.length + 2) + "' class='load'>Không có học sinh nào khớp bộ lọc.</td></tr>";
+  $("prog").innerHTML = h;
+}
 function scoreCls(s, t){ if (!t) return ""; const p = s / t; return p >= .8 ? "g" : p >= .5 ? "m" : "b"; }
 function render(){
   $("range").innerHTML = [[1, "Hôm nay"], [7, "7 ngày"], [14, "14 ngày"], [30, "30 ngày"]].map(x => "<button class='chip" + (DAYS === x[0] ? " on" : "") + "' data-d='" + x[0] + "'>" + x[1] + "</button>").join("");
@@ -186,15 +265,17 @@ function render(){
   $("grid").innerHTML = g;
   // detail
   $("cnt").textContent = "· " + R.length + " lượt" + (R.length > 400 ? " (hiện 400 lượt mới nhất)" : "");
-  let h = "<tr><th>Thời gian</th><th>Lớp</th><th>Học sinh</th><th>Unit</th><th>Bài</th><th>Điểm</th><th>Lần</th></tr>";
-  R.slice(0, 400).forEach(r => { h += "<tr><td>" + vnDate(r.t) + " " + r.t.toLocaleTimeString("vi-VN", {hour: "2-digit", minute: "2-digit"}) + "</td><td><span class='cls' style='background:" + (CLS_COLOR[r.cls] || "#888") + "'>" + esc(r.cls) + "</span></td><td><b>" + esc(r.name) + "</b></td><td>" + esc(r.unit) + "</td><td>" + esc(r.act) + "</td><td class='sc " + scoreCls(r.score, r.total) + "'>" + (r.total !== "" ? esc(r.score) + "/" + esc(r.total) : esc(r.score)) + "</td><td>" + esc(r.att) + "</td></tr>"; });
+  let h = "<tr><th>Thời gian</th><th>Lớp</th><th>Học sinh</th><th>Unit</th><th>Phần</th><th>Bài</th><th>Điểm</th><th>Lần</th></tr>";
+  R.slice(0, 400).forEach(r => { h += "<tr><td>" + vnDate(r.t) + " " + r.t.toLocaleTimeString("vi-VN", {hour: "2-digit", minute: "2-digit"}) + "</td><td><span class='cls' style='background:" + (CLS_COLOR[r.cls] || "#888") + "'>" + esc(r.cls) + "</span></td><td><b>" + esc(r.name) + "</b></td><td>" + esc(r.unit) + "</td><td>" + (partOf(r.cls, r.act) ? "<span class='tag " + partOf(r.cls, r.act) + "'>" + PART_NAME[partOf(r.cls, r.act)] + "</span>" : "") + "</td><td>" + esc(r.act) + "</td><td class='sc " + scoreCls(r.score, r.total) + "'>" + (r.total !== "" ? esc(r.score) + "/" + esc(r.total) : esc(r.score)) + "</td><td>" + esc(r.att) + "</td></tr>"; });
   $("detail").innerHTML = h;
+  renderProgress();
 }
 $("bIn").onclick = () => { PW = $("pw").value.trim(); if (PW) load(); };
 $("pw").addEventListener("keydown", e => { if (e.key === "Enter") $("bIn").click(); });
 $("bOut").onclick = () => { try { localStorage.removeItem("dtGvPw"); } catch(e) {} location.reload(); };
 $("bReload").onclick = load;
 $("fCls").onchange = render; $("fName").oninput = render;
+$("pCls").onchange = () => { $("pUnit").dataset.cls = ""; renderProgress(); }; $("pUnit").onchange = renderProgress;
 if (PW) load();
 </script>
 </body>
