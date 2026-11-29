@@ -58,9 +58,9 @@ tr:hover td{background:#FCFBF7}
 .lk span{font-size:12.5px;color:var(--mut)}
 .note{font-size:12.5px;color:var(--mut)}
 .pv th.grp{text-align:center;font-size:12px;letter-spacing:.02em;text-transform:none;border-left:2px solid #fff}
-.pv th.grp.v{background:#FFF1C2;color:#6B4E00}.pv th.grp.g{background:#DDE8FB;color:#1C3F86}.pv th.grp.l{background:#DFF3EA;color:#14593A}.pv th.grp.o{background:#EEEBE3;color:#4A5163}
+.pv th.grp.v{background:#FFF1C2;color:#6B4E00}.pv th.grp.g{background:#DDE8FB;color:#1C3F86}.pv th.grp.l{background:#DFF3EA;color:#14593A}.pv th.grp.o{background:#EEEBE3;color:#4A5163}.pv th.grp.p{background:#F6E1F0;color:#7A245E}
 .pv th.a{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;text-align:center;white-space:normal;min-width:74px;line-height:1.25}
-.pv th.a.v{background:#FFF8DE}.pv th.a.g{background:#EEF3FD}.pv th.a.l{background:#EEF8F3}.pv th.a.o{background:#F6F4EF}
+.pv th.a.v{background:#FFF8DE}.pv th.a.g{background:#EEF3FD}.pv th.a.l{background:#EEF8F3}.pv th.a.o{background:#F6F4EF}.pv th.a.p{background:#FBEFF7}
 .pv td.x{text-align:center;font-weight:600;font-size:13px;white-space:nowrap}
 .pv td.x.no{color:#B8B3A6;font-weight:500}
 .pv td.x.g{background:#E7F5EC;color:#1E7B46}.pv td.x.m{background:#FFF3DC;color:#9A5B00}.pv td.x.b{background:#FCE9E7;color:#B42318}
@@ -71,9 +71,9 @@ tr:hover td{background:#FCFBF7}
 .sum div>span{width:58px}
 .sum i{flex:1;height:6px;border-radius:9px;background:#F1EEE6;overflow:hidden;display:block;min-width:60px}
 .sum i b{display:block;height:100%;border-radius:9px}
-.sum .v b{background:#E2A400}.sum .g b{background:#3B6FD8}.sum .l b{background:#1E8E5A}.sum .o b{background:#8A8F9C}
+.sum .v b{background:#E2A400}.sum .g b{background:#3B6FD8}.sum .l b{background:#1E8E5A}.sum .o b{background:#8A8F9C}.sum .p b{background:#B23C8A}
 .tag{display:inline-block;border-radius:6px;padding:1px 8px;font-weight:600;font-size:12px;white-space:nowrap}
-.tag.v{background:#FFF1C2;color:#6B4E00}.tag.g{background:#DDE8FB;color:#1C3F86}.tag.l{background:#DFF3EA;color:#14593A}.tag.o{background:#EEEBE3;color:#4A5163}
+.tag.v{background:#FFF1C2;color:#6B4E00}.tag.g{background:#DDE8FB;color:#1C3F86}.tag.l{background:#DFF3EA;color:#14593A}.tag.o{background:#EEEBE3;color:#4A5163}.tag.p{background:#F6E1F0;color:#7A245E}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin:10px 0 0}
 .legend span{display:inline-flex;align-items:center;gap:6px}.legend em{width:14px;height:14px;border-radius:4px;display:inline-block}
 .hide{display:none!important}
@@ -112,7 +112,7 @@ tr:hover td{background:#FCFBF7}
     </div>
     <div class="kpis" id="kpis"></div>
     <div class="box">
-      <h3>Tiến độ theo unit <small>Bài nào đã làm, bài nào chưa, chia theo Từ vựng, Ngữ pháp và Nghe</small></h3>
+      <h3>Tiến độ theo unit <small>Bài nào đã làm, bài nào chưa, chia theo Từ vựng, Ngữ pháp, Nghe và Phát âm</small></h3>
       <div class="ctrl"><select id="pCls"></select><select id="pUnit"></select><div class="chips" id="pFilter"></div></div>
       <div class="legend"><span><em style="background:#E7F5EC"></em>Đạt từ 80%</span><span><em style="background:#FFF3DC"></em>50–79%</span><span><em style="background:#FCE9E7"></em>Dưới 50%</span><span><em style="background:#fff;border:1px solid #E7E3D9"></em>– Chưa làm</span></div>
       <div class="tblw" style="margin-top:12px"><table class="pv" id="prog"></table></div>
@@ -204,10 +204,10 @@ const PART_NAME = {v: "Từ vựng", g: "Ngữ pháp"};
 const normName = s => String(s || "").toLowerCase().replace(/\s+/g, " ").trim();
 const titleName = s => normName(s).split(" ").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
 /* Lớp có web chia nhiều trang (VD Lớp 6): bài gửi về dạng "Tên web – Tên bài". Nhóm theo tên web. */
-const PART_ORDER = {v: 0, g: 1, l: 2, o: 3};
-PART_NAME.l = "Nghe"; PART_NAME.o = "Khác";
+const PART_ORDER = {v: 0, g: 1, l: 2, p: 3, o: 4};
+PART_NAME.l = "Nghe"; PART_NAME.p = "Phát âm"; PART_NAME.o = "Khác";
 function splitAct(act){ const s = String(act || ""); const k = s.indexOf(" – "); return k > 0 ? [s.slice(0, k).trim(), s.slice(k + 3).trim()] : ["", s.trim()]; }
-function partOfWeb(web){ const w = normH(web); return /^tu vung/.test(w) ? "v" : /^ngu phap/.test(w) ? "g" : /^nghe/.test(w) ? "l" : "o"; }
+function partOfWeb(web){ const w = normH(web); return /^tu vung/.test(w) ? "v" : /^ngu phap/.test(w) ? "g" : /^nghe/.test(w) ? "l" : /^phat am/.test(w) ? "p" : "o"; }
 function partOf(cls, act){ const L = ACTS_BY_CLASS[cls]; if (L) { const n = normH(act); const f = L.find(a => normH(a[0]) === n); return f ? f[1] : ""; }
   const [web] = splitAct(act); return web ? partOfWeb(web) : ""; }
 function columnsFor(cls, UR){
