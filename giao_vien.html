@@ -58,22 +58,22 @@ tr:hover td{background:#FCFBF7}
 .lk span{font-size:12.5px;color:var(--mut)}
 .note{font-size:12.5px;color:var(--mut)}
 .pv th.grp{text-align:center;font-size:12px;letter-spacing:.02em;text-transform:none;border-left:2px solid #fff}
-.pv th.grp.v{background:#FFF1C2;color:#6B4E00}.pv th.grp.g{background:#DDE8FB;color:#1C3F86}
+.pv th.grp.v{background:#FFF1C2;color:#6B4E00}.pv th.grp.g{background:#DDE8FB;color:#1C3F86}.pv th.grp.l{background:#DFF3EA;color:#14593A}.pv th.grp.o{background:#EEEBE3;color:#4A5163}
 .pv th.a{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;text-align:center;white-space:normal;min-width:74px;line-height:1.25}
-.pv th.a.v{background:#FFF8DE}.pv th.a.g{background:#EEF3FD}
+.pv th.a.v{background:#FFF8DE}.pv th.a.g{background:#EEF3FD}.pv th.a.l{background:#EEF8F3}.pv th.a.o{background:#F6F4EF}
 .pv td.x{text-align:center;font-weight:600;font-size:13px;white-space:nowrap}
 .pv td.x.no{color:#B8B3A6;font-weight:500}
 .pv td.x.g{background:#E7F5EC;color:#1E7B46}.pv td.x.m{background:#FFF3DC;color:#9A5B00}.pv td.x.b{background:#FCE9E7;color:#B42318}
 .pv td.x small{display:block;font-weight:500;font-size:10.5px;opacity:.75}
-.pv td.first-g{border-left:2px solid #DDE8FB}.pv td.first-v{border-left:2px solid #FFF1C2}
+.pv td.first-g{border-left:2px solid #DDE8FB}.pv td.first-v{border-left:2px solid #FFF1C2}.pv td.first-l{border-left:2px solid #DFF3EA}.pv td.first-o{border-left:2px solid #EEEBE3}
 .sum{display:flex;flex-direction:column;gap:5px;min-width:190px}
 .sum div{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2);white-space:nowrap}
 .sum div>span{width:58px}
 .sum i{flex:1;height:6px;border-radius:9px;background:#F1EEE6;overflow:hidden;display:block;min-width:60px}
 .sum i b{display:block;height:100%;border-radius:9px}
-.sum .v b{background:#E2A400}.sum .g b{background:#3B6FD8}
+.sum .v b{background:#E2A400}.sum .g b{background:#3B6FD8}.sum .l b{background:#1E8E5A}.sum .o b{background:#8A8F9C}
 .tag{display:inline-block;border-radius:6px;padding:1px 8px;font-weight:600;font-size:12px;white-space:nowrap}
-.tag.v{background:#FFF1C2;color:#6B4E00}.tag.g{background:#DDE8FB;color:#1C3F86}
+.tag.v{background:#FFF1C2;color:#6B4E00}.tag.g{background:#DDE8FB;color:#1C3F86}.tag.l{background:#DFF3EA;color:#14593A}.tag.o{background:#EEEBE3;color:#4A5163}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin:10px 0 0}
 .legend span{display:inline-flex;align-items:center;gap:6px}.legend em{width:14px;height:14px;border-radius:4px;display:inline-block}
 .hide{display:none!important}
@@ -112,7 +112,7 @@ tr:hover td{background:#FCFBF7}
     </div>
     <div class="kpis" id="kpis"></div>
     <div class="box">
-      <h3>Tiến độ theo unit <small>Bài nào đã làm, bài nào chưa, chia theo Từ vựng và Ngữ pháp</small></h3>
+      <h3>Tiến độ theo unit <small>Bài nào đã làm, bài nào chưa, chia theo Từ vựng, Ngữ pháp và Nghe</small></h3>
       <div class="ctrl"><select id="pCls"></select><select id="pUnit"></select><div class="chips" id="pFilter"></div></div>
       <div class="legend"><span><em style="background:#E7F5EC"></em>Đạt từ 80%</span><span><em style="background:#FFF3DC"></em>50–79%</span><span><em style="background:#FCE9E7"></em>Dưới 50%</span><span><em style="background:#fff;border:1px solid #E7E3D9"></em>– Chưa làm</span></div>
       <div class="tblw" style="margin-top:12px"><table class="pv" id="prog"></table></div>
@@ -203,44 +203,64 @@ const UNITS_BY_CLASS = {"Lớp 1": 8, "Lớp 2": 16, "Lớp 3": 10, "Lớp 4": 1
 const PART_NAME = {v: "Từ vựng", g: "Ngữ pháp"};
 const normName = s => String(s || "").toLowerCase().replace(/\s+/g, " ").trim();
 const titleName = s => normName(s).split(" ").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
-function partOf(cls, act){ const L = ACTS_BY_CLASS[cls]; if (!L) return ""; const n = normH(act); const f = L.find(a => normH(a[0]) === n); return f ? f[1] : ""; }
+/* Lớp có web chia nhiều trang (VD Lớp 6): bài gửi về dạng "Tên web – Tên bài". Nhóm theo tên web. */
+const PART_ORDER = {v: 0, g: 1, l: 2, o: 3};
+PART_NAME.l = "Nghe"; PART_NAME.o = "Khác";
+function splitAct(act){ const s = String(act || ""); const k = s.indexOf(" – "); return k > 0 ? [s.slice(0, k).trim(), s.slice(k + 3).trim()] : ["", s.trim()]; }
+function partOfWeb(web){ const w = normH(web); return /^tu vung/.test(w) ? "v" : /^ngu phap/.test(w) ? "g" : /^nghe/.test(w) ? "l" : "o"; }
+function partOf(cls, act){ const L = ACTS_BY_CLASS[cls]; if (L) { const n = normH(act); const f = L.find(a => normH(a[0]) === n); return f ? f[1] : ""; }
+  const [web] = splitAct(act); return web ? partOfWeb(web) : ""; }
+function columnsFor(cls, UR){
+  const L = ACTS_BY_CLASS[cls];
+  if (L) return L.map(a => ({key: normH(a[0]), label: a[0], part: a[1], group: (a[1] === V ? "Phần 1 · " : "Phần 2 · ") + PART_NAME[a[1]]}));
+  const seen = new Map();
+  [...UR].reverse().forEach(r => { const key = normH(r.act); if (seen.has(key)) return; const [web, tab] = splitAct(r.act);
+    seen.set(key, {key, label: tab || r.act, part: web ? partOfWeb(web) : "o", group: web || "Bài luyện", web: web}); });
+  return [...seen.values()].sort((a, b) => PART_ORDER[a.part] - PART_ORDER[b.part] || a.group.localeCompare(b.group, "vi", {numeric: true}));
+}
 let PF = "all";
 function renderProgress(){
-  const classes = Object.keys(ACTS_BY_CLASS).filter(c => ROWS.some(r => r.cls === c));
-  if (!classes.length) { $("prog").innerHTML = "<tr><td class='load'>Chưa có bài nộp của các lớp có web ôn luyện.</td></tr>"; return; }
+  const known = Object.keys(ACTS_BY_CLASS);
+  const classes = [...new Set(ROWS.map(r => r.cls))].filter(c => known.includes(c) || ROWS.some(r => r.cls === c && String(r.unit) !== "")).sort((a, b) => a.localeCompare(b, "vi", {numeric: true}));
+  if (!classes.length) { $("prog").innerHTML = "<tr><td class='load'>Chưa có bài nộp nào.</td></tr>"; return; }
   let cls = $("pCls").value; if (!classes.includes(cls)) cls = ($("fCls").value && classes.includes($("fCls").value)) ? $("fCls").value : classes[0];
   $("pCls").innerHTML = classes.map(c => "<option" + (c === cls ? " selected" : "") + ">" + esc(c) + "</option>").join("");
   const CR = ROWS.filter(r => r.cls === cls);
-  const nU = UNITS_BY_CLASS[cls] || 10, done = new Set(CR.map(r => String(r.unit)));
+  const seenU = [...new Set(CR.map(r => String(r.unit)).filter(Boolean))];
+  const nU = UNITS_BY_CLASS[cls];
+  const unitList = nU ? Array.from({length: nU}, (_, i) => String(i + 1)) : seenU.sort((a, b) => a.localeCompare(b, "vi", {numeric: true}));
   let unit = $("pUnit").dataset.cls === cls ? $("pUnit").value : "";
-  if (!unit) unit = String(CR.length ? CR[0].unit : 1);
-  let uo = ""; for (let i = 1; i <= nU; i++) uo += "<option value='" + i + "'" + (String(i) === unit ? " selected" : "") + ">Unit " + i + (done.has(String(i)) ? "" : " (chưa ai làm)") + "</option>";
-  $("pUnit").innerHTML = uo; $("pUnit").dataset.cls = cls;
-  const acts = ACTS_BY_CLASS[cls], nv = acts.filter(a => a[1] === V).length, ng = acts.length - nv;
+  if (!unit || !unitList.includes(unit)) unit = String(CR.length ? CR[0].unit : unitList[0]);
+  $("pUnit").innerHTML = unitList.map(u => "<option value='" + esc(u) + "'" + (u === unit ? " selected" : "") + ">Unit " + esc(u) + (seenU.includes(u) ? "" : " (chưa ai làm)") + "</option>").join("");
+  $("pUnit").dataset.cls = cls;
   const UR = CR.filter(r => String(r.unit) === unit);
-  // học sinh: mọi em của lớp có nộp bài trong 60 ngày
+  const cols = columnsFor(cls, UR);
+  const parts = [...new Set(cols.map(c => c.part))];
+  const cnt = p => cols.filter(c => c.part === p).length;
   const people = {}; CR.forEach(r => { const k = normName(r.name); if (!people[k]) people[k] = {name: titleName(r.name), best: {}}; });
   UR.forEach(r => { const k = normName(r.name), a = normH(r.act); const p = people[k].best; const pct = +r.total > 0 ? r.score / r.total : 1;
     if (!p[a] || pct > p[a].pct) p[a] = {pct, score: r.score, total: r.total, n: (p[a] ? p[a].n : 0) + 1}; else p[a].n++; });
-  let list = Object.values(people).map(p => { const dv = acts.filter(a => a[1] === V && p.best[normH(a[0])]).length, dg = acts.filter(a => a[1] === G && p.best[normH(a[0])]).length; return Object.assign(p, {dv, dg}); });
+  let list = Object.values(people).map(p => { p.done = {}; parts.forEach(pt => p.done[pt] = cols.filter(c => c.part === pt && p.best[c.key]).length); p.all = cols.filter(c => p.best[c.key]).length; return p; });
   const q = normH($("fName").value); if (q) list = list.filter(p => normH(p.name).includes(q));
-  const F = [["all", "Tất cả"], ["nov", "Chưa xong Từ vựng"], ["nog", "Chưa xong Ngữ pháp"], ["done", "Đã xong cả unit"]].filter(f => ng || f[0] !== "nog");
+  const F = [["all", "Tất cả"]].concat(parts.map(pt => ["no" + pt, "Chưa xong " + PART_NAME[pt]])).concat([["done", "Đã xong cả unit"]]);
   if (!F.some(f => f[0] === PF)) PF = "all";
   $("pFilter").innerHTML = F.map(f => "<button class='chip" + (PF === f[0] ? " on" : "") + "' data-f='" + f[0] + "'>" + f[1] + "</button>").join("");
   document.querySelectorAll("#pFilter .chip").forEach(b => b.onclick = () => { PF = b.dataset.f; renderProgress(); });
-  list = list.filter(p => PF === "all" || (PF === "nov" && p.dv < nv) || (PF === "nog" && p.dg < ng) || (PF === "done" && p.dv === nv && p.dg === ng));
-  list.sort((a, b) => (b.dv + b.dg) - (a.dv + a.dg) || a.name.localeCompare(b.name, "vi"));
-  let h = "<tr><th rowspan='2'>Học sinh</th><th rowspan='2'>Tiến độ</th><th class='grp v' colspan='" + nv + "'>Phần 1 · Từ vựng</th>" + (ng ? "<th class='grp g' colspan='" + ng + "'>Phần 2 · Ngữ pháp</th>" : "") + "</tr><tr>" +
-    acts.map(a => "<th class='a " + a[1] + "'>" + esc(a[0]) + "</th>").join("") + "</tr>";
+  list = list.filter(p => PF === "all" || (PF === "done" ? p.all === cols.length : p.done[PF.slice(2)] < cnt(PF.slice(2))));
+  list.sort((a, b) => b.all - a.all || a.name.localeCompare(b.name, "vi"));
+  if (!cols.length) { $("prog").innerHTML = "<tr><td class='load'>Chưa có học sinh nào làm bài của unit này.</td></tr>"; return; }
+  // nhóm tiêu đề
+  const groups = []; cols.forEach(c => { const g = groups[groups.length - 1]; if (g && g.name === c.group) g.n++; else groups.push({name: c.group, part: c.part, n: 1}); });
+  let h = "<tr><th rowspan='2'>Học sinh</th><th rowspan='2'>Tiến độ</th>" + groups.map(g => "<th class='grp " + g.part + "' colspan='" + g.n + "'>" + esc(g.name) + "</th>").join("") + "</tr><tr>" +
+    cols.map(c => "<th class='a " + c.part + "'>" + esc(c.label) + "</th>").join("") + "</tr>";
   list.forEach(p => {
-    h += "<tr><td><b>" + esc(p.name) + "</b></td><td><div class='sum'><div class='v'><span>Từ vựng</span><i><b style='width:" + (p.dv / nv * 100) + "%'></b></i> " + p.dv + "/" + nv + "</div>" +
-      (ng ? "<div class='g'><span>Ngữ pháp</span><i><b style='width:" + (p.dg / ng * 100) + "%'></b></i> " + p.dg + "/" + ng + "</div>" : "") + "</div></td>" +
-      acts.map((a, i) => { const b = p.best[normH(a[0])], edge = (i === 0 ? " first-v" : (a[1] === G && acts[i - 1][1] === V ? " first-g" : ""));
+    h += "<tr><td><b>" + esc(p.name) + "</b></td><td><div class='sum'>" + parts.map(pt => "<div class='" + pt + "'><span>" + PART_NAME[pt] + "</span><i><b style='width:" + (p.done[pt] / cnt(pt) * 100) + "%'></b></i> " + p.done[pt] + "/" + cnt(pt) + "</div>").join("") + "</div></td>" +
+      cols.map((c, i) => { const b = p.best[c.key], edge = (i === 0 || cols[i - 1].group !== c.group) ? " first-" + c.part : "";
         if (!b) return "<td class='x no" + edge + "'>–</td>";
-        const c = +b.total > 0 ? scoreCls(b.score, b.total) : "g";
-        return "<td class='x " + c + edge + "'>" + (+b.total > 0 ? esc(b.score) + "/" + esc(b.total) : "✓") + (b.n > 1 ? "<small>" + b.n + " lần</small>" : "") + "</td>"; }).join("") + "</tr>";
+        const k = +b.total > 0 ? scoreCls(b.score, b.total) : "g";
+        return "<td class='x " + k + edge + "'>" + (+b.total > 0 ? esc(b.score) + "/" + esc(b.total) : "✓") + (b.n > 1 ? "<small>" + b.n + " lần</small>" : "") + "</td>"; }).join("") + "</tr>";
   });
-  if (!list.length) h += "<tr><td colspan='" + (acts.length + 2) + "' class='load'>Không có học sinh nào khớp bộ lọc.</td></tr>";
+  if (!list.length) h += "<tr><td colspan='" + (cols.length + 2) + "' class='load'>Không có học sinh nào khớp bộ lọc.</td></tr>";
   $("prog").innerHTML = h;
 }
 function scoreCls(s, t){ if (!t) return ""; const p = s / t; return p >= .8 ? "g" : p >= .5 ? "m" : "b"; }
