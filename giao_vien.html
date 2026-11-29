@@ -96,6 +96,7 @@ tr:hover td{background:#FCFBF7}
 .rp-stage{overflow:auto;border-radius:10px;flex:1}
 .rp-scale{transform-origin:top left}
 .rp-msg{font-size:12.5px;color:var(--ink2)}
+.rp-tip{font-size:12.5px;background:#E8F0FD;color:#1C3F86;border-radius:8px;padding:8px 10px;line-height:1.45}
 @media(max-width:900px){.rp{grid-template-columns:1fr}.rp-set{border-right:0;border-bottom:1px solid var(--line)}}
 /* thẻ ảnh 1080px */
 .rc{width:1080px;background:#FFFDF6;color:#1C2230;font-family:"Be Vietnam Pro",sans-serif;padding:0 0 34px}
@@ -115,9 +116,18 @@ tr:hover td{background:#FCFBF7}
 .rc-sec h2{font-family:Nunito,sans-serif;font-weight:900;font-size:25px;margin:0 0 10px;display:flex;align-items:center;gap:10px}
 .rc-sec h2 i{width:14px;height:14px;border-radius:50%;display:inline-block}
 .rc-names{display:flex;flex-wrap:wrap;gap:8px}
-.rc-names span{font-size:19px;font-weight:600;border-radius:10px;padding:6px 13px;line-height:1.3}
-.rc-names span small{font-weight:500;font-size:15px;opacity:.8}
-.rc-names.ok span{background:#DDF3E5;color:#14693B}.rc-names.half span{background:#FFEFC7;color:#7A4A00}.rc-names.no span{background:#FDE1DD;color:#A8231A}
+.rc-names{display:flex;flex-wrap:wrap;gap:8px;min-height:20px}
+.rc-chip{font-size:19px;font-weight:600;border-radius:10px;padding:6px 13px;line-height:1.3;display:inline-flex;align-items:center;gap:6px}
+.rc-chip small{font-weight:500;font-size:15px;opacity:.8}
+.rc-names.ok .rc-chip{background:#DDF3E5;color:#14693B}.rc-names.half .rc-chip{background:#FFEFC7;color:#7A4A00}.rc-names.no .rc-chip{background:#FDE1DD;color:#A8231A}
+.rc-tools{display:inline-flex;gap:3px;margin-left:2px}
+.rc-tools button,.rc-add{font:600 13px "Be Vietnam Pro",sans-serif;border:0;border-radius:7px;background:rgba(255,255,255,.75);color:#4A5163;cursor:pointer;padding:2px 7px;line-height:1.4}
+.rc-tools button:hover,.rc-add:hover{background:#fff;color:#1C2230}
+.rc-add{background:#fff;border:1.5px dashed #C9C2AE;font-size:15px;padding:6px 12px;border-radius:10px}
+.rc [contenteditable="true"]{outline:none;border-radius:6px;cursor:text}
+.rc [contenteditable="true"]:hover{box-shadow:0 0 0 2px rgba(59,111,216,.35)}
+.rc [contenteditable="true"]:focus{box-shadow:0 0 0 2px #3B6FD8;background:rgba(255,255,255,.6)}
+.rc-empty{font-size:16px;color:#A8A397;font-style:italic}
 .rc-tb{width:100%;border-collapse:separate;border-spacing:0;font-size:18px;background:#fff;border-radius:16px;overflow:hidden;border:2px solid #F1E7C6}
 .rc-tb th{background:#FFF5D4;color:#5E4600;font-size:15px;font-weight:700;text-transform:none;letter-spacing:0;padding:11px 12px;text-align:center;position:static}
 .rc-tb th:nth-child(2){text-align:left}
@@ -421,40 +431,77 @@ function card(D){
   const now = new Date();
   const dstr = String(now.getDate()).padStart(2, "0") + "/" + String(now.getMonth() + 1).padStart(2, "0") + "/" + now.getFullYear();
   const partTxt = D.parts.map(pt => PART_NAME[pt] + " " + D.cols.filter(c => c.part === pt).length).join(" · ");
-  const stats = ["ok", "half"].concat(D.roster || by("no").length ? ["no"] : []);
+  const E = "contenteditable='true' spellcheck='false'";
+  const tools = "<span class='rc-tools' contenteditable='false' data-html2canvas-ignore='true'><button type='button' data-act='mv' title='Chuyển sang nhóm khác'>⇄</button><button type='button' data-act='rm' title='Xoá tên này'>✕</button></span>";
+  const chip = (p, st) => "<span class='rc-chip'><span class='nm' " + E + ">" + esc(p.name) + (st === "half" && p.miss.length ? " <small>· thiếu " + esc(p.miss.join(", ")) + "</small>" : "") + "</span>" + tools + "</span>";
   let h = "<div class='rc'><div class='rc-top'><div class='lg'>" + (logo ? "<img src='" + logo.src + "'>" : "<b>D&amp;T Academy</b>") +
-    "<span class='rc-cls'>" + esc(D.cls) + " · Unit " + esc(D.unit) + "</span></div>" +
-    "<h1>Kết quả bài tập về nhà</h1><div class='sub'>" + D.cols.length + " bài giao · " + esc(partTxt) +
+    "<span class='rc-cls' " + E + ">" + esc(D.cls) + " · Unit " + esc(D.unit) + "</span></div>" +
+    "<h1 " + E + ">Kết quả bài tập về nhà</h1><div class='sub' " + E + ">" + D.cols.length + " bài giao · " + esc(partTxt) +
     (D.from ? " · tính từ " + vnDate(D.from) : "") + " · cập nhật " + now.toLocaleTimeString("vi-VN", {hour: "2-digit", minute: "2-digit"}) + ", " + dstr + "</div></div>";
-  h += "<div class='rc-stats' style='grid-template-columns:repeat(" + stats.length + ",1fr)'>" + stats.map(st => "<div class='rc-st " + st + "'><b>" + by(st).length + "</b><span>" + ST[st] + "</span></div>").join("") + "</div>";
+  h += "<div class='rc-stats' style='grid-template-columns:repeat(3,1fr)'>" + ["ok", "half", "no"].map(st => "<div class='rc-st " + st + "' data-s='" + st + "'><b>" + by(st).length + "</b><span>" + ST[st] + "</span></div>").join("") + "</div>";
   const dot = {ok: "#2FA661", half: "#E2A400", no: "#D9453B"};
-  ["ok", "half", "no"].forEach(st => { const L = by(st); if (!L.length) return;
-    h += "<div class='rc-sec'><h2><i style='background:" + dot[st] + "'></i>" + ST[st] + " (" + L.length + ")</h2><div class='rc-names " + st + "'>" +
-      L.map(p => "<span>" + esc(p.name) + (st === "half" && p.miss.length ? " <small>· thiếu " + esc(p.miss.join(", ")) + "</small>" : "") + "</span>").join("") + "</div></div>"; });
+  ["ok", "half", "no"].forEach(st => { const L = by(st);
+    h += "<div class='rc-sec' data-g='" + st + "'><h2><i style='background:" + dot[st] + "'></i><span>" + ST[st] + " (<span class='n'>" + L.length + "</span>)</span></h2><div class='rc-names " + st + "'>" +
+      L.map(p => chip(p, st)).join("") + "<button type='button' class='rc-add' data-html2canvas-ignore='true' data-act='add'>+ Thêm tên</button></div></div>"; });
   if (showTb && D.list.length) {
-    h += "<div class='rc-sec'><h2>Tiến độ từng bạn</h2><table class='rc-tb'><tr><th>#</th><th>Học sinh</th>" + D.parts.map(pt => "<th>" + PART_NAME[pt] + "</th>").join("") + (showSc ? "<th>Điểm TB</th>" : "") + "<th>Trạng thái</th></tr>";
+    h += "<div class='rc-sec rc-tbsec'><h2>Tiến độ từng bạn</h2><table class='rc-tb'><tr><th>#</th><th>Học sinh</th>" + D.parts.map(pt => "<th>" + PART_NAME[pt] + "</th>").join("") + (showSc ? "<th>Điểm TB</th>" : "") + "<th>Trạng thái</th></tr>";
     D.list.forEach((p, i) => {
-      h += "<tr><td class='n'>" + (i + 1) + "</td><td>" + esc(p.name) + "</td>" + D.parts.map(pt => "<td><span class='rc-pp'><i><b style='width:" + (p.tot[pt] ? p.done[pt] / p.tot[pt] * 100 : 0) + "%;background:" + PART_COLOR[pt] + "'></b></i>" + p.done[pt] + "/" + p.tot[pt] + "</span></td>").join("") +
+      h += "<tr><td class='n'>" + (i + 1) + "</td><td " + E + ">" + esc(p.name) + "</td>" + D.parts.map(pt => "<td><span class='rc-pp'><i><b style='width:" + (p.tot[pt] ? p.done[pt] / p.tot[pt] * 100 : 0) + "%;background:" + PART_COLOR[pt] + "'></b></i>" + p.done[pt] + "/" + p.tot[pt] + "</span></td>").join("") +
         (showSc ? "<td><b>" + (p.avg == null ? "–" : p.avg + "%") + "</b></td>" : "") + "<td><span class='rc-pill " + p.st + "'>" + ST[p.st] + "</span></td></tr>";
     });
     h += "</table></div>";
   }
-  const note = $("rNote").value.trim();
-  if (note) h += "<div class='rc-note'><b>Lời nhắn của cô</b>" + esc(note) + "</div>";
+  h += "<div class='rc-note'><b " + E + ">Lời nhắn của cô</b><div class='nt' " + E + ">" + esc($("rNote").value.trim()) + "</div></div>";
   h += "<div class='rc-foot'><span>D&amp;T Academy · Nam Ban – Lâm Hà</span><span>Hotline / Zalo 0376 669 694</span></div></div>";
   return h;
 }
-
-function text(D){
-  const by = st => D.list.filter(p => p.st === st);
-  let t = "📚 " + D.cls + " · Unit " + D.unit + " · Kết quả bài tập (" + vnDate(new Date()) + ")\n";
+const cardEl = () => $("rScale") && $("rScale").firstChild;
+const chipText = c => { const nm = c.querySelector(".nm"); return nm ? nm.innerText.replace(/\s+/g, " ").trim() : ""; };
+function recount(){
+  const el = cardEl(); if (!el) return;
+  ["ok", "half", "no"].forEach(st => {
+    const n = [...el.querySelectorAll(".rc-sec[data-g='" + st + "'] .rc-chip")].filter(c => chipText(c)).length;
+    const s = el.querySelector(".rc-sec[data-g='" + st + "'] h2 .n"); if (s) s.textContent = n;
+    const b = el.querySelector(".rc-st[data-s='" + st + "'] b"); if (b) b.textContent = n;
+  });
+  requestAnimationFrame(fit);
+}
+function text(){
+  const el = cardEl(); if (!el) return "";
   const ic = {ok: "✅", half: "⏳", no: "❌"};
-  ["ok", "half", "no"].forEach(st => { const L = by(st); if (!L.length) return;
-    t += "\n" + ic[st] + " " + ST[st] + " (" + L.length + "): " + L.map(p => p.name + (st === "half" && p.miss.length ? " (thiếu " + p.miss.join(", ") + ")" : "")).join(", ") + "\n"; });
-  const note = $("rNote").value.trim(); if (note) t += "\n" + note;
+  let t = "📚 " + el.querySelector(".rc-cls").innerText.trim() + " · " + el.querySelector("h1").innerText.trim() + " (" + vnDate(new Date()) + ")\n";
+  ["ok", "half", "no"].forEach(st => { const L = [...el.querySelectorAll(".rc-sec[data-g='" + st + "'] .rc-chip")].map(chipText).filter(Boolean); if (!L.length) return;
+    t += "\n" + ic[st] + " " + ST[st] + " (" + L.length + "): " + L.map(x => x.replace(" · thiếu ", " (thiếu ").replace(/(\(thiếu [^)]*)$/, "$1)")).join(", ") + "\n"; });
+  const nt = el.querySelector(".nt"); if (nt && nt.innerText.trim()) t += "\n" + nt.innerText.trim();
   return t;
 }
-
+const NEXT = {ok: "half", half: "no", no: "ok"};
+function onCardClick(e){
+  const b = e.target.closest("button[data-act]"); if (!b) return;
+  e.preventDefault();
+  const el = cardEl();
+  if (b.dataset.act === "rm") { b.closest(".rc-chip").remove(); }
+  else if (b.dataset.act === "mv") {
+    const c = b.closest(".rc-chip"), cur = c.closest(".rc-sec").dataset.g, to = NEXT[cur];
+    if (to !== "half") { const sm = c.querySelector("small"); if (sm) sm.remove(); }
+    const box = el.querySelector(".rc-sec[data-g='" + to + "'] .rc-names"); box.insertBefore(c, box.querySelector(".rc-add"));
+  } else if (b.dataset.act === "add") {
+    const box = b.parentNode, tmp = document.createElement("div");
+    tmp.innerHTML = "<span class='rc-chip'><span class='nm' contenteditable='true' spellcheck='false'>Tên học sinh</span><span class='rc-tools' contenteditable='false' data-html2canvas-ignore='true'><button type='button' data-act='mv' title='Chuyển sang nhóm khác'>⇄</button><button type='button' data-act='rm' title='Xoá tên này'>✕</button></span></span>";
+    const c = tmp.firstChild; box.insertBefore(c, b);
+    const nm = c.querySelector(".nm"); nm.focus(); const r = document.createRange(); r.selectNodeContents(nm); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+  }
+  recount();
+}
+function onCardKey(e){
+  const t = e.target; if (!t.isContentEditable) return;
+  if (e.key === "Enter" && !t.closest(".nt")) { e.preventDefault(); t.blur(); }
+}
+function onCardPaste(e){
+  if (!e.target.isContentEditable) return;
+  e.preventDefault(); const txt = (e.clipboardData || window.clipboardData).getData("text/plain");
+  document.execCommand("insertText", false, e.target.closest(".nt") ? txt : txt.replace(/\s+/g, " "));
+}
 function fit(){ const st = $("rStage"), sc = $("rScale"); if (!st || !sc) return; const k = Math.min(1, (st.clientWidth - 4) / 1080); sc.style.transform = "scale(" + k + ")"; sc.parentNode.style.height = (sc.firstChild ? sc.firstChild.offsetHeight * k : 0) + "px"; sc.parentNode.style.width = (1080 * k) + "px"; }
 
 function refresh(){
@@ -478,8 +525,15 @@ function loadH2C(){
 }
 async function shot(){
   await loadH2C(); if (document.fonts && document.fonts.ready) await document.fonts.ready;
-  const host = document.createElement("div"); host.style.cssText = "position:fixed;left:-20000px;top:0"; host.innerHTML = card(RP.last); document.body.appendChild(host);
-  try { return await html2canvas(host.firstChild, {scale: 2, backgroundColor: "#FFFDF6", useCORS: true, logging: false}); } finally { host.remove(); }
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  const host = document.createElement("div"); host.style.cssText = "position:fixed;left:-20000px;top:0";
+  const c = cardEl().cloneNode(true); host.appendChild(c); document.body.appendChild(host);
+  c.querySelectorAll("[data-html2canvas-ignore]").forEach(x => x.remove());
+  c.querySelectorAll("[contenteditable]").forEach(x => x.removeAttribute("contenteditable"));
+  c.querySelectorAll(".rc-chip").forEach(x => { if (!chipText(x)) x.remove(); });
+  c.querySelectorAll(".rc-sec[data-g]").forEach(x => { if (!x.querySelector(".rc-chip")) x.remove(); });
+  const nt = c.querySelector(".nt"); if (nt && !nt.innerText.trim()) c.querySelector(".rc-note").remove();
+  try { return await html2canvas(c, {scale: 2, backgroundColor: "#FFFDF6", useCORS: true, logging: false}); } finally { host.remove(); }
 }
 function fname(){ return "KetQua_" + RP.cls.replace(/\s+/g, "") + "_Unit" + RP.unit + "_" + ymd(new Date()) + ".png"; }
 function msg(t, bad){ $("rMsg").textContent = t; $("rMsg").style.color = bad ? "#C0392B" : "var(--ink2)"; }
@@ -499,7 +553,7 @@ async function copyImg(){
   } catch(e) { msg("Không copy được ảnh (" + e.message + "). Bấm Tải ảnh thay thế.", true); }
 }
 async function copyText(){
-  const t = text(RP.last);
+  const t = text();
   try { await navigator.clipboard.writeText(t); msg("Đã copy tin nhắn chữ."); }
   catch(e) { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); msg("Đã copy tin nhắn chữ."); } catch(x) { msg("Không copy được.", true); } ta.remove(); }
 }
@@ -516,10 +570,10 @@ function open(){
     "<div><label class='t'>Danh sách lớp, mỗi dòng 1 bạn</label><textarea id='rRoster' rows='6' placeholder='Nguyễn Minh Anh\nTrần Gia Bảo = Vandersar\n…'></textarea>" +
     "<div class='rp-hint' style='margin-top:4px'>Có danh sách thì bạn nào chưa nộp bài nào vẫn hiện ở mục Chưa làm. Học sinh nhập tên khác trên web thì thêm “= tên trên web” sau tên đúng. Danh sách được lưu trên máy này.</div></div>" +
     "<div class='rp-warn hide' id='rWarn'></div>" +
-    "<div><label class='t'>Lời nhắn cuối ảnh</label><textarea id='rNote' rows='3'></textarea></div>" +
-    "<div class='rp-opt'><label><input type='checkbox' id='rTb' checked> Kèm bảng tiến độ từng bạn</label><label><input type='checkbox' id='rSc' checked> Hiện điểm trung bình</label></div>" +
+    "<div><label class='t'>Lời nhắn cuối ảnh (sửa ở đây hoặc trên ảnh)</label><textarea id='rNote' rows='3'></textarea></div>" +
+    "<div class='rp-opt'><label><input type='checkbox' id='rTb'> Kèm bảng tiến độ từng bạn</label><label><input type='checkbox' id='rSc' checked> Hiện điểm trung bình</label></div>" +
     "</div><div class='rp-view'><div class='rp-bar'><button class='btn' id='rCopy'>Copy ảnh</button><button class='btn l' id='rDown'>Tải ảnh</button><button class='btn l' id='rText'>Copy tin nhắn chữ</button><span class='rp-msg' id='rMsg'></span></div>" +
-    "<div class='rp-stage' id='rStage'><div><div class='rp-scale' id='rScale'></div></div></div></div></div>";
+    "<div class='rp-tip'>Bấm thẳng vào chữ trên ảnh để sửa (tên, tiêu đề, lời nhắn). Nút ⇄ chuyển bạn sang nhóm khác, ✕ xoá tên, <b>+ Thêm tên</b> để thêm. Các nút này không hiện trong ảnh gửi đi. Sửa trên ảnh sau cùng, vì đổi mục bên trái sẽ tạo lại ảnh.</div><div class='rp-stage' id='rStage'><div><div class='rp-scale' id='rScale'></div></div></div></div></div>";
   document.body.appendChild(bg); document.body.style.overflow = "hidden";
   $("rRoster").value = LS.get(rosterKey());
   $("rNote").value = LS.get("dtRpNote") || DEF_NOTE;
@@ -527,6 +581,7 @@ function open(){
   $("rClose").onclick = close; bg.addEventListener("click", e => { if (e.target === bg) close(); });
   ["rFrom", "rTb", "rSc"].forEach(id => $(id).onchange = refresh);
   let tm; ["rRoster", "rNote"].forEach(id => $(id).oninput = () => { clearTimeout(tm); tm = setTimeout(refresh, 300); });
+  $("rScale").addEventListener("click", onCardClick); $("rScale").addEventListener("keydown", onCardKey); $("rScale").addEventListener("paste", onCardPaste); $("rScale").addEventListener("input", () => { clearTimeout(tm); tm = setTimeout(recount, 200); });
   $("rCopy").onclick = copyImg; $("rDown").onclick = download; $("rText").onclick = copyText;
   window.addEventListener("resize", fit);
   refresh();
