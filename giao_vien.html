@@ -265,7 +265,7 @@ const ACTS_BY_CLASS = {
   "Lớp 4": [["Sơ đồ",V],["Thẻ từ",V],["Đánh vần",V],["Nghe điền từ",V],["Nghe Đúng/Sai",G],["Ghép câu",G],["Sắp xếp câu",G],["Bài đọc",G],["Quiz",G]],
   "Lớp 5": [["Sơ đồ",V],["Thẻ từ",V],["Đánh vần",V],["Nghe điền từ",V],["Nghe Đúng/Sai",G],["Ghép câu",G],["Sắp xếp câu",G],["Bài đọc",G],["Quiz",G]]
 };
-const UNITS_BY_CLASS = {"Lớp 1": 8, "Lớp 2": 16, "Lớp 3": 10, "Lớp 4": 10, "Lớp 5": 10};
+const UNITS_BY_CLASS = {"Lớp 1": 16, "Lớp 2": 16, "Lớp 3": 20, "Lớp 4": 20, "Lớp 5": 20};
 const PART_NAME = {v: "Từ vựng", g: "Ngữ pháp"};
 const normName = s => String(s || "").toLowerCase().replace(/\s+/g, " ").trim();
 const titleName = s => normName(s).split(" ").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
@@ -294,7 +294,7 @@ function renderProgress(){
   const CR = ROWS.filter(r => r.cls === cls);
   const seenU = [...new Set(CR.map(r => String(r.unit)).filter(Boolean))];
   const nU = UNITS_BY_CLASS[cls];
-  const unitList = nU ? Array.from({length: nU}, (_, i) => String(i + 1)) : seenU.sort((a, b) => a.localeCompare(b, "vi", {numeric: true}));
+  const unitList = [...new Set((nU ? Array.from({length: nU}, (_, i) => String(i + 1)) : []).concat(seenU))].sort((a, b) => a.localeCompare(b, "vi", {numeric: true}));
   let unit = $("pUnit").dataset.cls === cls ? $("pUnit").value : "";
   if (!unit || !unitList.includes(unit)) unit = String(CR.length ? CR[0].unit : unitList[0]);
   $("pUnit").innerHTML = unitList.map(u => "<option value='" + esc(u) + "'" + (u === unit ? " selected" : "") + ">Unit " + esc(u) + (seenU.includes(u) ? "" : " (chưa ai làm)") + "</option>").join("");
