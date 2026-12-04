@@ -58,22 +58,22 @@ tr:hover td{background:#FCFBF7}
 .lk span{font-size:12.5px;color:var(--mut)}
 .note{font-size:12.5px;color:var(--mut)}
 .pv th.grp{text-align:center;font-size:12px;letter-spacing:.02em;text-transform:none;border-left:2px solid #fff}
-.pv th.grp.v{background:#FFF1C2;color:#6B4E00}.pv th.grp.g{background:#DDE8FB;color:#1C3F86}.pv th.grp.l{background:#DFF3EA;color:#14593A}.pv th.grp.o{background:#EEEBE3;color:#4A5163}.pv th.grp.p{background:#F6E1F0;color:#7A245E}
+.pv th.grp.v{background:#FFF1C2;color:#6B4E00}.pv th.grp.g{background:#DDE8FB;color:#1C3F86}.pv th.grp.l{background:#DFF3EA;color:#14593A}.pv th.grp.o{background:#EEEBE3;color:#4A5163}.pv th.grp.p{background:#F6E1F0;color:#7A245E}.pv th.grp.t{background:#FFE4D6;color:#8A3A10}.pv th.grp.h{background:#E6E0F8;color:#3D2A85}
 .pv th.a{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;text-align:center;white-space:normal;min-width:74px;line-height:1.25}
-.pv th.a.v{background:#FFF8DE}.pv th.a.g{background:#EEF3FD}.pv th.a.l{background:#EEF8F3}.pv th.a.o{background:#F6F4EF}.pv th.a.p{background:#FBEFF7}
+.pv th.a.v{background:#FFF8DE}.pv th.a.g{background:#EEF3FD}.pv th.a.l{background:#EEF8F3}.pv th.a.o{background:#F6F4EF}.pv th.a.p{background:#FBEFF7}.pv th.a.t{background:#FFF2EA}.pv th.a.h{background:#F2EFFC}
 .pv td.x{text-align:center;font-weight:600;font-size:13px;white-space:nowrap}
 .pv td.x.no{color:#B8B3A6;font-weight:500}
 .pv td.x.g{background:#E7F5EC;color:#1E7B46}.pv td.x.m{background:#FFF3DC;color:#9A5B00}.pv td.x.b{background:#FCE9E7;color:#B42318}
 .pv td.x small{display:block;font-weight:500;font-size:10.5px;opacity:.75}
-.pv td.first-g{border-left:2px solid #DDE8FB}.pv td.first-v{border-left:2px solid #FFF1C2}.pv td.first-l{border-left:2px solid #DFF3EA}.pv td.first-o{border-left:2px solid #EEEBE3}
+.pv td.first-g{border-left:2px solid #DDE8FB}.pv td.first-v{border-left:2px solid #FFF1C2}.pv td.first-l{border-left:2px solid #DFF3EA}.pv td.first-o{border-left:2px solid #EEEBE3}.pv td.first-t{border-left:2px solid #FFE4D6}.pv td.first-h{border-left:2px solid #E6E0F8}
 .sum{display:flex;flex-direction:column;gap:5px;min-width:190px}
 .sum div{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2);white-space:nowrap}
 .sum div>span{width:58px}
 .sum i{flex:1;height:6px;border-radius:9px;background:#F1EEE6;overflow:hidden;display:block;min-width:60px}
 .sum i b{display:block;height:100%;border-radius:9px}
-.sum .v b{background:#E2A400}.sum .g b{background:#3B6FD8}.sum .l b{background:#1E8E5A}.sum .o b{background:#8A8F9C}.sum .p b{background:#B23C8A}
+.sum .v b{background:#E2A400}.sum .g b{background:#3B6FD8}.sum .l b{background:#1E8E5A}.sum .o b{background:#8A8F9C}.sum .p b{background:#B23C8A}.sum .t b{background:#D2691E}.sum .h b{background:#5B44B8}
 .tag{display:inline-block;border-radius:6px;padding:1px 8px;font-weight:600;font-size:12px;white-space:nowrap}
-.tag.v{background:#FFF1C2;color:#6B4E00}.tag.g{background:#DDE8FB;color:#1C3F86}.tag.l{background:#DFF3EA;color:#14593A}.tag.o{background:#EEEBE3;color:#4A5163}.tag.p{background:#F6E1F0;color:#7A245E}
+.tag.v{background:#FFF1C2;color:#6B4E00}.tag.g{background:#DDE8FB;color:#1C3F86}.tag.l{background:#DFF3EA;color:#14593A}.tag.o{background:#EEEBE3;color:#4A5163}.tag.p{background:#F6E1F0;color:#7A245E}.tag.t{background:#FFE4D6;color:#8A3A10}.tag.h{background:#E6E0F8;color:#3D2A85}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin:10px 0 0}
 .legend span{display:inline-flex;align-items:center;gap:6px}.legend em{width:14px;height:14px;border-radius:4px;display:inline-block}
 
@@ -271,20 +271,25 @@ const PART_NAME = {v: "Từ vựng", g: "Ngữ pháp"};
 const normName = s => String(s || "").toLowerCase().replace(/\s+/g, " ").trim();
 const titleName = s => normName(s).split(" ").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
 /* Lớp có web chia nhiều trang (VD Lớp 6): bài gửi về dạng "Tên web – Tên bài". Nhóm theo tên web. */
-const PART_ORDER = {v: 0, g: 1, l: 2, p: 3, o: 4};
-PART_NAME.l = "Nghe"; PART_NAME.p = "Phát âm"; PART_NAME.o = "Khác";
+const PART_ORDER = {v: 0, g: 1, l: 2, p: 3, t: 4, h: 5, o: 6};
+PART_NAME.l = "Nghe"; PART_NAME.p = "Phát âm"; PART_NAME.t = "Truyện"; PART_NAME.h = "Bài về nhà"; PART_NAME.o = "Bài luyện";
+/* Tên hiển thị cho các "unit" đặc biệt (VD truyện Pre-A1) */
+const UNIT_LABEL = {"Pre-A1": {"0": "Unit 0 · Làm quen, chữ cái, số", "21": "Truyện Making the Bed", "22": "Truyện Little Mouse, Big House"}};
+const unitLabel = (cls, u) => (UNIT_LABEL[cls] && UNIT_LABEL[cls][u]) || ("Unit " + u);
 function splitAct(act){ const s = String(act || ""); const k = s.indexOf(" – "); return k > 0 ? [s.slice(0, k).trim(), s.slice(k + 3).trim()] : ["", s.trim()]; }
-function partOfWeb(web){ const w = normH(web); return /^tu vung/.test(w) ? "v" : /^ngu phap/.test(w) ? "g" : /^nghe/.test(w) ? "l" : /^phat am/.test(w) ? "p" : "o"; }
-function partOf(cls, act){ const L = ACTS_BY_CLASS[cls]; if (L) { const n = normH(act); const f = L.find(a => normH(a[0]) === n); return f ? f[1] : ""; }
+function partOfWeb(web){ const w = normH(web); return /^tu vung/.test(w) ? "v" : /^ngu phap/.test(w) ? "g" : /^nghe/.test(w) ? "l" : /^phat am/.test(w) ? "p" : /^truyen/.test(w) ? "t" : /^bai ve nha/.test(w) ? "h" : "o"; }
+function partOf(cls, act){ const L = ACTS_BY_CLASS[cls]; if (L) { const n = normH(act); const f = L.find(a => normH(a[0]) === n); if (f) return f[1]; }
   const [web] = splitAct(act); return web ? partOfWeb(web) : ""; }
 function columnsFor(cls, UR){
   const L = ACTS_BY_CLASS[cls];
-  if (L) { const seen = new Set(UR.map(r => normH(r.act)));
-    return L.filter(a => !a[2] || seen.has(normH(a[0]))).map(a => ({key: normH(a[0]), label: a[0], part: a[1], group: (a[1] === V ? "Phần 1 · " : "Phần 2 · ") + PART_NAME[a[1]]})); }
+  let fixed = [], known = new Set();
+  if (L) { const seen = new Set(UR.map(r => normH(r.act))); L.forEach(a => known.add(normH(a[0])));
+    fixed = L.filter(a => !a[2] || seen.has(normH(a[0]))).map(a => ({key: normH(a[0]), label: a[0], part: a[1], group: (a[1] === V ? "Phần 1 · " : "Phần 2 · ") + PART_NAME[a[1]]}));
+    UR = UR.filter(r => !known.has(normH(r.act)) && splitAct(r.act)[0]); }
   const seen = new Map();
   [...UR].reverse().forEach(r => { const key = normH(r.act); if (seen.has(key)) return; const [web, tab] = splitAct(r.act);
     seen.set(key, {key, label: tab || r.act, part: web ? partOfWeb(web) : "o", group: web || "Bài luyện", web: web}); });
-  return [...seen.values()].sort((a, b) => PART_ORDER[a.part] - PART_ORDER[b.part] || a.group.localeCompare(b.group, "vi", {numeric: true}));
+  return fixed.concat([...seen.values()].sort((a, b) => PART_ORDER[a.part] - PART_ORDER[b.part] || a.group.localeCompare(b.group, "vi", {numeric: true})));
 }
 let PF = "all";
 function renderProgress(){
@@ -299,7 +304,7 @@ function renderProgress(){
   const unitList = [...new Set((nU ? Array.from({length: nU}, (_, i) => String(i + 1)) : []).concat(seenU))].sort((a, b) => a.localeCompare(b, "vi", {numeric: true}));
   let unit = $("pUnit").dataset.cls === cls ? $("pUnit").value : "";
   if (!unit || !unitList.includes(unit)) unit = String(CR.length ? CR[0].unit : unitList[0]);
-  $("pUnit").innerHTML = unitList.map(u => "<option value='" + esc(u) + "'" + (u === unit ? " selected" : "") + ">Unit " + esc(u) + (seenU.includes(u) ? "" : " (chưa ai làm)") + "</option>").join("");
+  $("pUnit").innerHTML = unitList.map(u => "<option value='" + esc(u) + "'" + (u === unit ? " selected" : "") + ">" + esc(unitLabel(cls, u)) + (seenU.includes(u) ? "" : " (chưa ai làm)") + "</option>").join("");
   $("pUnit").dataset.cls = cls;
   const UR = CR.filter(r => String(r.unit) === unit);
   const cols = columnsFor(cls, UR);
@@ -437,7 +442,7 @@ function card(D){
   const tools = "<span class='rc-tools' contenteditable='false' data-html2canvas-ignore='true'><button type='button' data-act='mv' title='Chuyển sang nhóm khác'>⇄</button><button type='button' data-act='rm' title='Xoá tên này'>✕</button></span>";
   const chip = (p, st) => "<span class='rc-chip'><span class='nm' " + E + ">" + esc(p.name) + (st === "half" && p.miss.length ? " <small>· thiếu " + esc(p.miss.join(", ")) + "</small>" : "") + "</span>" + tools + "</span>";
   let h = "<div class='rc'><div class='rc-top'><div class='lg'>" + (logo ? "<img src='" + logo.src + "'>" : "<b>D&amp;T Academy</b>") +
-    "<span class='rc-cls' " + E + ">" + esc(D.cls) + " · Unit " + esc(D.unit) + "</span></div>" +
+    "<span class='rc-cls' " + E + ">" + esc(D.cls) + " · " + esc(unitLabel(D.cls, String(D.unit))) + "</span></div>" +
     "<h1 " + E + ">Kết quả bài tập về nhà</h1><div class='sub' " + E + ">" + D.cols.length + " bài giao · " + esc(partTxt) +
     (D.from ? " · tính từ " + vnDate(D.from) : "") + " · cập nhật " + now.toLocaleTimeString("vi-VN", {hour: "2-digit", minute: "2-digit"}) + ", " + dstr + "</div></div>";
   h += "<div class='rc-stats' style='grid-template-columns:repeat(3,1fr)'>" + ["ok", "half", "no"].map(st => "<div class='rc-st " + st + "' data-s='" + st + "'><b>" + by(st).length + "</b><span>" + ST[st] + "</span></div>").join("") + "</div>";
@@ -566,7 +571,7 @@ function open(){
   const bg = document.createElement("div"); bg.className = "rp-bg"; bg.id = "rpBg";
   bg.innerHTML = "<div class='rp'><div class='rp-set'>" +
     "<div style='display:flex;justify-content:space-between;align-items:center'><h4>Báo cáo gửi nhóm</h4><button class='btn l' id='rClose'>Đóng</button></div>" +
-    "<div class='rp-hint'><b>" + esc(RP.cls) + " · Unit " + esc(RP.unit) + "</b>. Đổi lớp hoặc unit ở bảng Tiến độ rồi mở lại.</div>" +
+    "<div class='rp-hint'><b>" + esc(RP.cls) + " · " + esc(unitLabel(RP.cls, String(RP.unit))) + "</b>. Đổi lớp hoặc unit ở bảng Tiến độ rồi mở lại.</div>" +
     "<div><label class='t'>Bài đã giao (bỏ chọn bài không giao)</label><div class='rp-acts' id='rActs'></div></div>" +
     "<div><label class='t'>Chỉ tính bài làm từ ngày (không bắt buộc)</label><input type='date' id='rFrom'></div>" +
     "<div><label class='t'>Danh sách lớp, mỗi dòng 1 bạn</label><textarea id='rRoster' rows='6' placeholder='Nguyễn Minh Anh\nTrần Gia Bảo = Vandersar\n…'></textarea>" +
